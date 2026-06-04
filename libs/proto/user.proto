@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package user;
+
+/*
+|--------------------------------------------------------------------------
+| User Service
+|--------------------------------------------------------------------------
+*/
+
+service UserService {
+
+    rpc CreateUser (CreateUserRequest) returns (UserResponse);
+
+    rpc GetUserById (GetUserByIdRequest) returns (UserResponse);
+
+    rpc GetUserByEmail (GetUserByEmailRequest) returns (UserResponse);
+
+    rpc UpdateUser (UpdateUserRequest) returns (UserResponse);
+
+    rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
+
+    rpc GetPasswordByUserId (GetPasswordByUserIdRequest) returns (GetPasswordByUserIdResponse);
+
+    rpc ValidateUserEmailPassword (ValidateUserEmailPasswordRequest) returns (ValidateUserEmailPasswordResponse);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Create User
+|--------------------------------------------------------------------------
+*/
+
+message CreateUserRequest {
+    string name = 1;
+    string email = 2;
+    string phoneNumber = 3;
+    string countryCode = 4;
+    string profile = 5;
+    string privacy = 6;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Update User
+|--------------------------------------------------------------------------
+*/
+
+message UpdateUserRequest {
+    string id = 1;
+    optional string name = 2;
+    optional string phoneNumber = 3;
+    optional string countryCode = 4;
+    optional string profile = 5;
+    optional string privacy = 6;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Get User By ID
+|--------------------------------------------------------------------------
+*/
+
+message GetUserByIdRequest {
+    string id = 1;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Get User By Email
+|--------------------------------------------------------------------------
+*/
+
+message GetUserByEmailRequest {
+    string email = 1;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Delete User
+|--------------------------------------------------------------------------
+*/
+
+message DeleteUserRequest {
+    string id = 1;
+}
+
+/*
+|--------------------------------------------------------------------------
+| User Response
+|--------------------------------------------------------------------------
+*/
+
+message UserResponse {
+    bool success = 1;
+    string message = 2;
+    User data = 3;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Delete Response
+|--------------------------------------------------------------------------
+*/
+
+message DeleteUserResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+/*
+|--------------------------------------------------------------------------
+| User
+|--------------------------------------------------------------------------
+*/
+
+message User {
+    string id = 1;
+    string name = 2;
+    string email = 3;
+    string phoneNumber = 4;
+    string countryCode = 5;
+    string profile = 6;
+    string privacy = 7;
+    string createdAt = 8;
+    string updatedAt = 9;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Get Password By User ID Request
+|--------------------------------------------------------------------------
+*/
+
+message GetPasswordByUserIdRequest {
+    string id = 1;
+}
+/*
+|--------------------------------------------------------------------------
+| Get Password By User ID Response
+|--------------------------------------------------------------------------
+*/
+message GetPasswordByUserIdResponse {
+    bool success = 1;
+    string message = 2;
+    string password = 3;
+}
+
+message ValidateUserEmailPasswordRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message ValidateUserEmailPasswordResponse {
+    bool success = 1;
+    string message = 2;
+    User data = 3;
+}
