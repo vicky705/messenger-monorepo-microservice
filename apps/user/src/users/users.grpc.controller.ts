@@ -1,8 +1,9 @@
 import { Controller, UseFilters } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { GrpcMethod } from "@nestjs/microservices";
-import { CreateUserRequest, GetPasswordByUserIdRequest, GetPasswordByUserIdResponse, GetUserByEmailRequest, UserServiceDefinition, ValidateUserEmailPasswordRequest, ValidateUserEmailPasswordResponse } from "libs/proto/generated/user";
+import { GetPasswordByUserIdRequest, GetPasswordByUserIdResponse, GetUserByEmailRequest, GetUserByIdRequest, UserResponse, UserServiceDefinition, ValidateUserEmailPasswordRequest, ValidateUserEmailPasswordResponse } from "libs/proto/generated/user";
 import { HttpToGrpcExceptionFilter } from "@app/common";
+import { User } from "./schema/users.schama";
 
 @UseFilters(HttpToGrpcExceptionFilter)
 @Controller()
@@ -40,5 +41,16 @@ export class UsersGrpcController {
             message: result.message,
             data: result.data
         };
+    }
+
+    @GrpcMethod(UserServiceDefinition.name, UserServiceDefinition.methods.getUserById.name)
+    async getUserById(data: GetUserByIdRequest): Promise<UserResponse> {
+        const { id } = data;
+        const result = await this.usersService.findById(id) as any;
+        return {
+            success: true,
+            message: 'User foudn',
+            data: result
+        }
     }
 }

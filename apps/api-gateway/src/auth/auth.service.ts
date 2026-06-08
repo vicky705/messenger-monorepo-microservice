@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { UserServiceClient, UserServiceDefinition } from 'libs/proto/generated/user';
+import { UserResponse, UserServiceClient, UserServiceDefinition, ValidateUserEmailPasswordResponse } from 'libs/proto/generated/user';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable()
@@ -15,8 +15,12 @@ export class AuthService implements OnModuleInit {
         this.userService = this.client.getService<UserServiceClient>(UserServiceDefinition.name);
     }
 
-    async validateUser(email: string, password: string): Promise<any> {
+    async validateUser(email: string, password: string): Promise<ValidateUserEmailPasswordResponse> {
         const result = await firstValueFrom(this.userService.validateUserEmailPassword({ email, password }));
         return result;
+    }
+
+    async getUserById(id: string): Promise<UserResponse> {
+        return await firstValueFrom(this.userService.getUserById({id}));
     }
 }

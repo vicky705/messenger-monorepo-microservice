@@ -8,7 +8,7 @@ async function bootstrap() {
 
   try{
     const app = await NestFactory.create(ApiGatewayModule);
-
+    
     app.useGlobalFilters(new GlobalExceptionFilter());
 
     await app.listen(process.env.port ?? 3000);

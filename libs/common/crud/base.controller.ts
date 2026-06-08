@@ -2,17 +2,20 @@ import {
     Body,
     Delete,
     Get,
+    HttpCode,
+    HttpStatus,
     Param,
-    Patch,
     Post,
+    Put,
 } from '@nestjs/common';
 
 import { BaseService } from './base.service';
-import { BaseSchema } from '../base.schema';
+import { BaseSchema } from '../../database/src/base.schema';
+import { QueryDto } from './filter.dto';
 
 export class BaseController<
     T extends BaseSchema,
-    CreateDto extends Partial<T>, 
+    CreateDto extends Partial<T>,
     UpdateDto extends Partial<T>,
 > {
     constructor(
@@ -24,6 +27,14 @@ export class BaseController<
         @Body() body: CreateDto,
     ) {
         return this.service.create(body);
+    }
+
+    @Post('query')
+    @HttpCode(HttpStatus.OK)
+    query(
+        @Body() query: QueryDto,
+    ) {
+        return this.service.query(query);
     }
 
     @Get()
@@ -38,7 +49,7 @@ export class BaseController<
         return this.service.findById(id);
     }
 
-    @Patch(':id')
+    @Put(':id')
     update(
         @Param('id') id: string,
 
