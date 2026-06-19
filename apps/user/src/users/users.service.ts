@@ -7,7 +7,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import * as bcrypt from 'bcrypt';
 import { Password } from './schema/password.schema';
 import { Devices } from './schema/device.schema';
-import { ValidateUserEmailPasswordResponse } from 'libs/proto/generated/user';
+import { ValidateUserEmailPasswordResponse, UpdatePasswordResponse } from 'libs/proto/generated/user';
 
 @Injectable()
 export class UsersService extends BaseService<UserDocument> {
@@ -84,5 +84,12 @@ export class UsersService extends BaseService<UserDocument> {
             data: user as any,
         };
 
+    }
+
+    async updatePasswordById(id: string, password: string): Promise<string> {
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        await this.passwordModel.findOneAndUpdate({ userId: id}, { passwordHash: hashedPassword}, {new: true});
+        return 'Password changed successfully'
     }
 }

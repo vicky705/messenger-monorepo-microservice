@@ -23,4 +23,12 @@ export class AuthService implements OnModuleInit {
     async getUserById(id: string): Promise<UserResponse> {
         return await firstValueFrom(this.userService.getUserById({id}));
     }
+
+    async getUserByEmail(email: string): Promise<UserResponse> {
+        return await firstValueFrom(this.userService.getUserByEmail({email}))
+    }
+
+    async updatePasswordById(id: string, password: string) {
+        return await firstValueFrom(this.userService.updatePasswordById({id, password}));
+    }
 }

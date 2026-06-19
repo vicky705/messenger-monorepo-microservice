@@ -41,6 +41,27 @@ export class ProxyMiddleware implements NestMiddleware {
           },
         },
       }),
+      '/notification': createProxyMiddleware({
+        target: this.configService.getOrThrow<string>('NOTIFICATION_SERVICE_URL'),
+        changeOrigin: true,
+        pathRewrite: {
+          '^/notification': '',
+        },
+        on: {
+          proxyReq: (proxyReq, req: any) => {
+            this.logger.log(`Proxying ${req.method} ${req.originalUrl}`);
+            fixRequestBody(proxyReq, req);
+          },
+
+          proxyRes: (proxyRes, req: any) => {
+            this.logger.log(`Response ${proxyRes.statusCode} for ${req.method} ${req.originalUrl}`);
+          },
+
+          error: (err, req: any) => {
+            this.logger.error(`Proxy error for ${req.method} ${req.originalUrl}`, err.stack);
+          },
+        },
+      })
     };
   }
 

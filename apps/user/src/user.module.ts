@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { join } from 'path';
 import { UsersModule } from './users/users.module';
 import { DatabaseModule } from '@app/database';
+import { KafkaModule } from 'libs/notification-contracts';
 
 @Module({
   imports: [
@@ -13,9 +14,10 @@ import { DatabaseModule } from '@app/database';
       envFilePath: join(process.cwd(), 'apps/user/.env'),
     }),
     UsersModule,
-    DatabaseModule
+    DatabaseModule,
+    KafkaModule
   ],
   controllers: [UserController],
   providers: [UserService],
 })
-export class UserModule {}
+export class UserModule{}

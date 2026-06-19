@@ -23,6 +23,8 @@ service UserService {
     rpc GetPasswordByUserId (GetPasswordByUserIdRequest) returns (GetPasswordByUserIdResponse);
 
     rpc ValidateUserEmailPassword (ValidateUserEmailPasswordRequest) returns (ValidateUserEmailPasswordResponse);
+
+    rpc UpdatePasswordById (UpdatePasswordRequest) returns (UpdatePasswordResponse);
 }
 
 /*
@@ -152,6 +154,17 @@ message ValidateUserEmailPasswordRequest {
 }
 
 message ValidateUserEmailPasswordResponse {
+    bool success = 1;
+    string message = 2;
+    User data = 3;
+}
+
+message UpdatePasswordRequest {
+    string id = 1;
+    string password = 2;
+}
+
+message UpdatePasswordResponse {
     bool success = 1;
     string message = 2;
     User data = 3;

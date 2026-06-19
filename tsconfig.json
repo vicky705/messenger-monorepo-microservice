@@ -31,6 +31,18 @@
       ],
       "@app/database/*": [
         "libs/database/src/*"
+      ],
+      "@app/notification": [
+        "libs/notification-contracts/src"
+      ],
+      "@app/notification/*": [
+        "libs/notification-contracts/src/*"
+      ],
+      "@app/redis": [
+        "libs/redis/src"
+      ],
+      "@app/redis/*": [
+        "libs/redis/src/*"
       ]
     }
   }

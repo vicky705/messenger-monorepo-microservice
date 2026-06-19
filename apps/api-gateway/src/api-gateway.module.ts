@@ -8,6 +8,9 @@ import { JwtModule } from './jwt/jwt.module';
 import { CookiesService } from './cookies/cookies.service';
 import { AuthMiddleware } from './auth/auth.middleware';
 import { ProxyMiddleware } from './proxy/proxy.middleware';
+import { KafkaModule } from 'libs/notification-contracts';
+import { RedisModule } from 'libs/redis';
+import { RouteInfo } from '@nestjs/common/interfaces';
 
 @Module({
   imports: [
@@ -17,28 +20,46 @@ import { ProxyMiddleware } from './proxy/proxy.middleware';
     }),
     AuthModule,
     JwtModule,
+    RedisModule,
+    KafkaModule,
   ],
   controllers: [ApiGatewayController],
   providers: [ApiGatewayService, CookiesService],
 })
 export class ApiGatewayModule implements NestModule {
+
+  private PathToExcludeForAuth: string[] = [
+    'auth/validate', 
+    'auth/send-otp',
+    'auth/verify-otp',
+    'auth/reset-password',
+    'health',
+    '*path/health',
+  ];
+  private PathToExcludeForProxy: string[] = [
+    'auth',
+    'health',
+    'auth/*path'
+  ];
+
   configure(consumer: MiddlewareConsumer) {
     // Auth
     consumer
       .apply(AuthMiddleware)
-      .exclude({
-        path: 'auth/validate',
-        method: RequestMethod.ALL,
-      })
-      .forRoutes({path: '*', method: RequestMethod.ALL});
+      .exclude(...this.toRouteInfo(this.PathToExcludeForAuth))
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
 
     // Proxy
     consumer
       .apply(ProxyMiddleware)
-      .exclude(
-        { path: 'auth', method: RequestMethod.ALL },
-        { path: 'auth/*path', method: RequestMethod.ALL },
-      )
-      .forRoutes({path: '*', method: RequestMethod.ALL});
+      .exclude(...this.toRouteInfo(this.PathToExcludeForProxy))
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+
+  private toRouteInfo(paths: string[]): RouteInfo[] {
+    return paths.map((path) => ({
+      path,
+      method: RequestMethod.ALL,
+    }));
   }
 }

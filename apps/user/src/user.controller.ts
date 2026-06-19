@@ -6,7 +6,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get("/health")
-  getHealth(): string {
+  getHealth() {
     return this.userService.getHealth();
   }
 }

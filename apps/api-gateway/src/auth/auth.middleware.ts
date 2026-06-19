@@ -11,7 +11,8 @@ export class AuthMiddleware implements NestMiddleware {
   ){}
 
   async use(req: any, res: any, next: () => void) {
-    const token = req?.headers?.cookie?.split("=")[1];
+    const token = req.cookies?.access_token;
+    
     if (!token) throw new UnauthorizedException('Unauthorize Access');
 
     const currentUserId = this.jwtService.verifyToken(token).sub;

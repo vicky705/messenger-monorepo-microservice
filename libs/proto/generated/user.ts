@@ -91,6 +91,17 @@ export interface ValidateUserEmailPasswordResponse {
   data: User | undefined;
 }
 
+export interface UpdatePasswordRequest {
+  id: string;
+  password: string;
+}
+
+export interface UpdatePasswordResponse {
+  success: boolean;
+  message: string;
+  data: User | undefined;
+}
+
 export const USER_PACKAGE_NAME = "user";
 
 function createBaseCreateUserRequest(): CreateUserRequest {
@@ -833,6 +844,113 @@ export const ValidateUserEmailPasswordResponse: MessageFns<ValidateUserEmailPass
   },
 };
 
+function createBaseUpdatePasswordRequest(): UpdatePasswordRequest {
+  return { id: "", password: "" };
+}
+
+export const UpdatePasswordRequest: MessageFns<UpdatePasswordRequest> = {
+  encode(message: UpdatePasswordRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.password !== "") {
+      writer.uint32(18).string(message.password);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdatePasswordRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdatePasswordRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.id = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.password = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseUpdatePasswordResponse(): UpdatePasswordResponse {
+  return { success: false, message: "", data: undefined };
+}
+
+export const UpdatePasswordResponse: MessageFns<UpdatePasswordResponse> = {
+  encode(message: UpdatePasswordResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.success !== false) {
+      writer.uint32(8).bool(message.success);
+    }
+    if (message.message !== "") {
+      writer.uint32(18).string(message.message);
+    }
+    if (message.data !== undefined) {
+      User.encode(message.data, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): UpdatePasswordResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseUpdatePasswordResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.success = reader.bool();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.message = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.data = User.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 export interface UserServiceClient {
   createUser(request: CreateUserRequest): Observable<UserResponse>;
 
@@ -847,6 +965,8 @@ export interface UserServiceClient {
   getPasswordByUserId(request: GetPasswordByUserIdRequest): Observable<GetPasswordByUserIdResponse>;
 
   validateUserEmailPassword(request: ValidateUserEmailPasswordRequest): Observable<ValidateUserEmailPasswordResponse>;
+
+  updatePasswordById(request: UpdatePasswordRequest): Observable<UpdatePasswordResponse>;
 }
 
 export interface UserServiceController {
@@ -872,6 +992,10 @@ export interface UserServiceController {
     | Promise<ValidateUserEmailPasswordResponse>
     | Observable<ValidateUserEmailPasswordResponse>
     | ValidateUserEmailPasswordResponse;
+
+  updatePasswordById(
+    request: UpdatePasswordRequest,
+  ): Promise<UpdatePasswordResponse> | Observable<UpdatePasswordResponse> | UpdatePasswordResponse;
 }
 
 export function UserServiceControllerMethods() {
@@ -884,6 +1008,7 @@ export function UserServiceControllerMethods() {
       "deleteUser",
       "getPasswordByUserId",
       "validateUserEmailPassword",
+      "updatePasswordById",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
@@ -957,6 +1082,14 @@ export const UserServiceDefinition = {
       requestType: ValidateUserEmailPasswordRequest as typeof ValidateUserEmailPasswordRequest,
       requestStream: false,
       responseType: ValidateUserEmailPasswordResponse as typeof ValidateUserEmailPasswordResponse,
+      responseStream: false,
+      options: {},
+    },
+    updatePasswordById: {
+      name: "UpdatePasswordById",
+      requestType: UpdatePasswordRequest as typeof UpdatePasswordRequest,
+      requestStream: false,
+      responseType: UpdatePasswordResponse as typeof UpdatePasswordResponse,
       responseStream: false,
       options: {},
     },
@@ -1035,6 +1168,17 @@ export const UserServiceService = {
     responseDeserialize: (value: Buffer): ValidateUserEmailPasswordResponse =>
       ValidateUserEmailPasswordResponse.decode(value),
   },
+  updatePasswordById: {
+    path: "/user.UserService/UpdatePasswordById" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: UpdatePasswordRequest): Buffer =>
+      Buffer.from(UpdatePasswordRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): UpdatePasswordRequest => UpdatePasswordRequest.decode(value),
+    responseSerialize: (value: UpdatePasswordResponse): Buffer =>
+      Buffer.from(UpdatePasswordResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): UpdatePasswordResponse => UpdatePasswordResponse.decode(value),
+  },
 } as const;
 
 export interface UserServiceServer extends UntypedServiceImplementation {
@@ -1045,6 +1189,7 @@ export interface UserServiceServer extends UntypedServiceImplementation {
   deleteUser: handleUnaryCall<DeleteUserRequest, DeleteUserResponse>;
   getPasswordByUserId: handleUnaryCall<GetPasswordByUserIdRequest, GetPasswordByUserIdResponse>;
   validateUserEmailPassword: handleUnaryCall<ValidateUserEmailPasswordRequest, ValidateUserEmailPasswordResponse>;
+  updatePasswordById: handleUnaryCall<UpdatePasswordRequest, UpdatePasswordResponse>;
 }
 
 export interface MessageFns<T> {
