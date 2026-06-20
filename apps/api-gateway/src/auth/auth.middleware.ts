@@ -15,7 +15,7 @@ export class AuthMiddleware implements NestMiddleware {
     
     if (!token) throw new UnauthorizedException('Unauthorize Access');
 
-    const currentUserId = this.jwtService.verifyToken(token).sub;
+    const currentUserId = this.jwtService.verifyAccessToken(token).sub;
 
     if(!currentUserId) throw new UnauthorizedException('Unauthorize Access');
 

@@ -33,6 +33,7 @@ export class ApiGatewayModule implements NestModule {
     'auth/send-otp',
     'auth/verify-otp',
     'auth/reset-password',
+    'auth/referesh-token',
     'health',
     '*path/health',
   ];

@@ -30,8 +30,15 @@ export class AuthController {
   ): Promise<any> {
     const { email, password } = body;
     const user = await this.authService.validateUser(email, password);
-    const token = this.jwtService.generateToken({ sub: user.data.id });
-    this.cookiesService.setCookie(res, 'access_token', token);
+    const token = this.jwtService.generateAccessToken({ sub: user.data.id });
+    const refereshToken = this.jwtService.generateRefreshToken({ sub: user.data.id, jti: crypto.randomUUID() });
+    this.cookiesService.setCookie(res, 'referesh_token', refereshToken, { 
+      maxAge: parseInt(process.env.REFERESH_COOKIES_EXPIRATION),
+      path: '/auth/referesh-token'
+    })
+    this.cookiesService.setCookie(res, 'access_token', token, { 
+      maxAge: parseInt(process.env.ACCESS_COOKIES_EXPIRATION) 
+    });
     return user;
   }
 
@@ -39,6 +46,7 @@ export class AuthController {
   async logout(
     @Res({ passthrough: true }) res: Response
   ): Promise<{ message: string }> {
+    this.cookiesService.clearCookie(res, 'referesh_token');
     this.cookiesService.clearCookie(res, 'access_token');
     return { message: 'Logged out successfully' };
   }
@@ -62,7 +70,6 @@ export class AuthController {
 
     const key = this.getOtpKey(user.data.id.toString());
     this.redisService.set(key, otp, 300);
-    console.log({ otp })
     const payload: NotificationPayload<string> = {
       channel: NotificationChannel.EMAIL,
       createdAt: new Date().toString(),
@@ -86,7 +93,7 @@ export class AuthController {
     const oldOtp = await this.redisService.get(key);
     if (!oldOtp) throw new UnauthorizedException('OTP has expired');
     if (otp !== oldOtp) throw new UnauthorizedException('Invalid OTP');
-    const token = this.jwtService.generateToken({ sub: user.data.email });
+    const token = this.jwtService.generateAccessToken({ sub: user.data.email });
     this.cookiesService.setCookie(res, 'otp_verification_code', token, {
       path: '/auth/reset-password'
     });
@@ -102,7 +109,7 @@ export class AuthController {
   ) {
     const token = req.cookies?.otp_verification_code;
     if (!token) throw new UnauthorizedException('Invalid Access');
-    const email = await this.jwtService.decodeToken(token)?.sub;
+    const email = await this.jwtService.verifyAccessToken(token)?.sub;
     if (!email) throw new UnauthorizedException('Invalid Access');
     const user = await this.authService.getUserByEmail(email);
     if (!user.success) throw new UnauthorizedException('Invalid Access');
@@ -111,6 +118,25 @@ export class AuthController {
       path: '/auth/reset-password',
     });
     return 'Password changed successfully'
+  }
+
+  @HttpCode(HttpStatus.OK)
+  @Get('referesh-token')
+  async refereshToken (
+    @Req() req: any,
+    @Res({ passthrough: true }) res: Response
+  ) {
+    const token = req.cookies?.referesh_token
+    if (!token) throw new UnauthorizedException();
+    const userId = this.jwtService.verifyRefreshToken(token).sub;
+    if (!userId) throw new UnauthorizedException();
+    const user = await this.authService.getUserById(userId);
+    if (!user.success || !user.data) throw new UnauthorizedException();
+    const newtoken = this.jwtService.generateAccessToken({ sub: user.data.id.toString() });
+    this.cookiesService.setCookie(res, 'access_token', newtoken, {
+      maxAge: parseInt(process.env.ACCESS_COOKIES_EXPIRATION)
+    });
+    return 'Access token changed successfully';
   }
 
   private getOtpKey(id: string) {

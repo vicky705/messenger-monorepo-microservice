@@ -67,7 +67,7 @@ export class ProxyMiddleware implements NestMiddleware {
 
   use(req: any, res: any, next: () => void) {
     const path = req.originalUrl;
-
+    
     for (const prefix of Object.keys(this.proxies)) {
       if (path.startsWith(prefix)) {
         return this.proxies[prefix](req, res, next);
@@ -76,6 +76,6 @@ export class ProxyMiddleware implements NestMiddleware {
 
     this.logger.warn(`No proxy route found for ${req.originalUrl}`);
     throw new NotFoundException(`No proxy route found for ${req.originalUrl}`)
-    next();
+    // next();
   }
 }
