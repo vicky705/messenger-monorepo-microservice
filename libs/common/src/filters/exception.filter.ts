@@ -4,18 +4,20 @@ import {
     ExceptionFilter,
     HttpException,
     HttpStatus,
+    Logger,
 } from '@nestjs/common';
 
 import { Request, Response } from 'express';
 
 @Catch()
-export class GlobalExceptionFilter
-    implements ExceptionFilter {
+export class GlobalExceptionFilter implements ExceptionFilter {
+    private logger = new Logger(GlobalExceptionFilter.name);
+
     catch(
         exception: any,
         host: ArgumentsHost,
     ) {
-        
+        this.logger.error(exception);
         const ctx =
             host.switchToHttp();
 
